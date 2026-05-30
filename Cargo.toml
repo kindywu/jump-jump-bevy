@@ -1,0 +1,9 @@
+[package]
+name = "jump-jump"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy_hanabi = "0.18.0"
+rand = "0.10.1"
+bevy = { version = "0.18.1", features = ["mp3"] }
