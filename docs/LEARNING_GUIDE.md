@@ -324,7 +324,7 @@ jump-jump-bevy/
     └── LEARNING_GUIDE.md   ← 你正在看的这份文档 📖
 ```
 
-### 3.1 核心文件职责一览
+### 4.1 核心文件职责一览
 
 | 文件 | 一句话总结 | 关键内容 |
 |------|-----------|---------|
@@ -385,7 +385,7 @@ pub enum GameState {
 
 在阅读代码之前，我们需要先了解 Bevy 的几个核心概念。如果这些概念暂时不太理解也没关系，看完后面的代码详解再回来看就会豁然开朗。
 
-### 5.1 ECS 架构（Entity-Component-System）
+### 6.1 ECS 架构（Entity-Component-System）
 
 Bevy 使用 **ECS 架构**，这是现代游戏引擎的主流设计模式。把它想象成一个乐高系统：
 
@@ -429,7 +429,7 @@ commands.spawn((
 
 `Player` 组件本身是空的——它不包含任何数据，只是一个**标记**，用来告诉系统"这个实体是玩家"。就像给东西贴了一个标签。
 
-### 5.2 Resource（资源）
+### 6.2 Resource（资源）
 
 资源是**全局唯一的共享数据**，不属于任何特定实体。比如：
 
@@ -439,7 +439,7 @@ commands.spawn((
 | `JumpState` | 当前跳跃的状态（从哪跳到哪、完成了没） |
 | `GameSounds` | 所有音效文件的句柄集合 |
 
-### 5.3 System（系统）
+### 6.3 System（系统）
 
 系统是**每帧执行的函数**。Bevy 的游戏循环是这样的：
 
@@ -465,7 +465,7 @@ commands.spawn((
 .add_systems(OnEnter(GameState::MainMenu), (setup_main_menu,))
 ```
 
-### 5.4 Query（查询）
+### 6.4 Query（查询）
 
 系统通过 Query 来获取它需要的实体和组件。Query 就像一个过滤器：
 
@@ -482,7 +482,7 @@ fn my_system(q_player: Query<&Transform, With<Player>>) {
 
 ## 7. 逐模块详解
 
-### 6.1 `main.rs` — 游戏的总指挥部
+### 7.1 `main.rs` — 游戏的总指挥部
 
 这是整个游戏的入口文件。它做了三件事：
 1. 声明用了哪些模块
@@ -529,11 +529,11 @@ fn main() {
 
 ---
 
-### 6.2 `player.rs` — 游戏的主角
+### 7.2 `player.rs` — 游戏的主角
 
 这是最核心的模块，也是最长的文件。我们来拆解它的每个部分。
 
-#### 6.2.1 数据定义
+#### 7.2.1 数据定义
 
 ```rust
 // 玩家初始位置：站在原点上方 1.5 单位处
@@ -561,7 +561,7 @@ pub struct FallState {
 }
 ```
 
-#### 6.2.2 核心系统：`player_jump` — 鼠标按下和松开的逻辑
+#### 7.2.2 核心系统：`player_jump` — 鼠标按下和松开的逻辑
 
 这是整个游戏最核心的系统，让我们一步一步看：
 
@@ -618,7 +618,7 @@ if buttons.just_released(MouseButton::Left) && accumulator.0.is_some() {
 }
 ```
 
-#### 6.2.3 蓄力动画：角色被压扁
+#### 7.2.3 蓄力动画：角色被压扁
 
 ```rust
 // 蓄力时，角色 X 和 Z 方向膨胀，Y 方向压缩
@@ -632,7 +632,7 @@ player.translation.y += scale_delta * 0.25;
 
 > **🔧 改进点**: 这是本项目相比原始版本的改进之一——蓄力时角色底部始终贴合平台表面，不会出现悬空或陷入平台的视觉 bug。
 
-#### 6.2.4 跳跃动画：画一道弧线
+#### 7.2.4 跳跃动画：画一道弧线
 
 跳跃动画的核心是**绕中点旋转**：
 
@@ -670,7 +670,7 @@ if new_pos.y < INITIAL_PLAYER_POS.y {
 
 > **🧠 理解关键**: 跳跃不是真的"物理跳跃"，而是一个**动画**——角色沿着圆弧轨迹从起点旋转到终点。就像钟摆从左边摆到右边。
 
-#### 6.2.5 掉落动画：两种方式
+#### 7.2.5 掉落动画：两种方式
 
 ```rust
 // 类型1：直直掉落 — 落空且没擦到任何平台
@@ -680,7 +680,7 @@ if new_pos.y < INITIAL_PLAYER_POS.y {
 // 先绕平台边缘旋转 90°（像被绊倒），然后直直掉落
 ```
 
-#### 6.2.6 粒子特效：蓄力时的火花
+#### 7.2.6 粒子特效：蓄力时的火花
 
 蓄力时，角色周围会冒出彩色粒子。这是通过 `bevy_hanabi` 库实现的：
 
@@ -693,9 +693,9 @@ if new_pos.y < INITIAL_PLAYER_POS.y {
 
 ---
 
-### 6.3 `platform.rs` — 脚下的方块
+### 7.3 `platform.rs` — 脚下的方块
 
-#### 6.3.1 平台形状
+#### 7.3.1 平台形状
 
 平台有两种形状：
 
@@ -706,7 +706,7 @@ pub enum PlatformShape {
 }
 ```
 
-#### 6.3.2 碰撞检测
+#### 7.3.2 碰撞检测
 
 碰撞检测是这个模块最重要的功能。它回答了"角色落在了平台上吗？"这个问题。
 
@@ -740,7 +740,7 @@ fn is_touched_player(platform_pos, landing_pos, player_radius) -> bool {
 > - `is_landed_on_platform`：角色**站在**平台上 → 得分
 > - `is_touched_player`：角色**擦到**平台边缘 → 不直接摔死，而是倾斜掉落
 
-#### 6.3.3 平台生成逻辑
+#### 7.3.3 平台生成逻辑
 
 ```rust
 fn generate_next_platform() {
@@ -762,7 +762,7 @@ fn generate_next_platform() {
 }
 ```
 
-#### 6.3.4 平台回弹动画
+#### 7.3.4 平台回弹动画
 
 ```rust
 // 🔧 改进点：蓄力结束后平台平滑回弹，而不是瞬间恢复
@@ -777,9 +777,9 @@ current_platform.scale = current_platform.scale.lerp(Vec3::ONE, 5.0 * delta);
 
 ---
 
-### 6.4 `camera.rs` — 眼睛和太阳
+### 7.4 `camera.rs` — 眼睛和太阳
 
-#### 6.4.1 场景布置
+#### 7.4.1 场景布置
 
 ```rust
 fn setup_camera() {
@@ -802,7 +802,7 @@ fn setup_camera() {
 }
 ```
 
-#### 6.4.2 相机跟随
+#### 7.4.2 相机跟随
 
 相机不会瞬间跳到玩家位置，而是**平滑跟随**：
 
@@ -826,9 +826,9 @@ fn move_camera() {
 
 ---
 
-### 6.5 `ui.rs` — 界面和音效
+### 7.5 `ui.rs` — 界面和音效
 
-#### 6.5.1 UI 布局
+#### 7.5.1 UI 布局
 
 主菜单的 UI 层级结构：
 
@@ -850,7 +850,7 @@ Node {
 }
 ```
 
-#### 6.5.2 按钮点击检测
+#### 7.5.2 按钮点击检测
 
 ```rust
 fn click_button(
@@ -871,7 +871,7 @@ fn click_button(
 
 `Changed<Interaction>` 是一个**变更检测过滤器**——只有当按钮的交互状态发生变化时才触发，避免每帧重复处理。
 
-#### 6.5.3 飘分效果（"+1"）
+#### 7.5.3 飘分效果（"+1"）
 
 成功落地后，落点处会飘出一个蓝色的 "+1" 文字，然后慢慢上浮并淡出：
 
@@ -885,7 +885,7 @@ fn click_button(
 
 > **🔑 关键技术**: `world_to_viewport` 函数将 3D 世界坐标转换为 2D 屏幕坐标，这是 3D 游戏中 UI 跟随 3D 物体的常见做法。
 
-#### 6.5.4 音效系统
+#### 7.5.4 音效系统
 
 ```rust
 pub struct GameSounds {
@@ -902,7 +902,110 @@ pub struct GameSounds {
 
 ---
 
-## 7. 游戏流程全景图
+## 8. 代码阅读路线图
+
+面对 5 个源文件、500+ 行代码，从哪里开始读？按这个路线走，由浅入深：
+
+### 路线总览
+
+```
+第1站    第2站      第3站      第4站       第5站
+ui.rs → main.rs → camera.rs → platform.rs → player.rs
+ 🟢       🟡         🟡          🟠           🔴
+简单     中等       中等       较难         最难
+```
+
+### 第1站：`ui.rs` — 从最简单的开始
+
+**为什么先读这个？** UI 模块最容易理解——按钮、文字、菜单，概念直观，Bevy 代码也不复杂。
+
+**阅读顺序：**
+1. 先看 `GameState` 枚举（3 个状态）— 理解游戏有哪些状态
+2. 再看 `setup_main_menu` — 看一个按钮是怎么创建的
+3. 然后看 `click_button` — 看按钮点击是怎么处理的
+4. 最后看 `setup_scoreboard` 和 `update_scoreboard` — 看分数是怎么显示的
+
+**要搞懂的知识点：**
+- `Commands::spawn()` — 创建 UI 元素
+- `Node` 布局 — Flexbox（和 CSS 很像）
+- `Interaction::Pressed` — 按钮交互
+
+**挑战给自己**：找到创建"开始按钮"的那几行代码。
+
+### 第2站：`main.rs` — 看懂总调度
+
+**为什么第二个读？** main.rs 只有 100 行，但它告诉了你怎么把各个模块"拼起来"。
+
+**阅读顺序：**
+1. 先看 4 个 `mod` 声明 — 了解有哪些模块
+2. 再看 `app.add_plugins(...)` — 了解用了哪些插件
+3. 然后看 `.add_systems(OnEnter(GameState::MainMenu), ...)` — 看状态变化时做了什么
+4. 跳过具体系统名，先理解 `Startup → OnEnter → Update → OnExit` 的结构
+
+**要搞懂的知识点：**
+- `App::new()` → `.add_plugins()` → `.add_systems()` → `.run()` 这个链式调用
+- `OnEnter` / `Update` / `OnExit` 的区别
+- `.run_if(in_state(...))` 条件运行
+
+**挑战给自己**：找到 "Playing 状态下每帧运行的系统列表"。数一数有多少个系统？
+
+### 第3站：`camera.rs` — 理解 3D 场景
+
+**为什么第三个读？** 代码量小（不到 80 行），涉及 3D 基础概念（坐标、灯光、相机），但不涉及复杂逻辑。
+
+**阅读顺序：**
+1. 先看 `INITIAL_CAMERA_POS` — 相机初始位置在哪？
+2. 再看 `setup_camera` — 灯光和相机是怎么放置的？
+3. 然后看 `setup_ground` — 大地平面怎么来的？
+4. 最后看 `move_camera` — 相机为什么能跟着玩家走？
+
+**要搞懂的知识点：**
+- `Vec3` 三维向量 — X（左右）、Y（上下）、Z（前后）
+- `Transform` — 位置、旋转、缩放
+- `DirectionalLight` — 方向光模拟太阳
+- 平滑跟随的"lerp"思路
+
+**挑战给自己**：如果把相机的初始位置 `(-5.0, 8.0, 5.0)` 改成 `(0.0, 20.0, 0.0)`，相机会从哪里看？试试！
+
+### 第4站：`platform.rs` — 理解碰撞检测
+
+**为什么第四个读？** 代码量适中（约 150 行），包含重要的碰撞检测逻辑，但不涉及动画。
+
+**阅读顺序：**
+1. 先看 `PlatformShape` 枚举 — Box 和 Cylinder
+2. 再看 `is_landed_on_platform` — 怎么判断"站在平台上"？
+3. 然后看 `is_touched_player` — "擦边"和"站上去"有什么区别？
+4. 最后看 `generate_next_platform` — 新平台是怎么冒出来的？
+
+**要搞懂的知识点：**
+- 碰撞检测本质是"比大小"（AABB — 轴对齐包围盒）
+- `rand::random()` 随机数
+- `Component` 标记（`CurrentPlatform`, `NextPlatform`）
+
+**挑战给自己**：如果想让平台只有 Cylinder（圆柱）没有 Box（方块），怎么改？
+
+### 第5站：`player.rs` — 攻克核心逻辑
+
+**为什么最后读？** 这是最长的文件（470+ 行），包含了最复杂的逻辑——蓄力、跳跃动画、掉落动画、粒子特效。
+
+**阅读顺序：**
+1. 先看数据结构：`Accumulator`, `JumpState`, `FallState` — 理解每个状态存了什么
+2. 再看 `setup_player` — 玩家是怎么创建的
+3. 然后看 `player_jump` — **核心中的核心**，鼠标按下/松开的完整逻辑
+4. 接着看 `animate_jump` — 圆弧跳跃是怎么实现的
+5. 最后看 `animate_fall` — 两种掉落方式
+
+**要搞懂的知识点：**
+- 四元数 `Quat` 用于旋转（不需要完全理解数学，知道它有这个作用就行）
+- 圆弧运动 = 绕中点旋转
+- `time.delta_secs()` 获取每帧的时间间隔
+- `lerp` 平滑过渡
+
+**挑战给自己**：找到 `3.0 * accumulator.0.as_ref().unwrap().elapsed().as_secs_f32()` 这行，把 `3.0` 改成 `5.0`，看看跳跃距离有什么变化。
+
+---
+
+## 9. 游戏流程全景图
 
 下面是一次完整游戏的完整流程：
 
@@ -969,7 +1072,7 @@ pub struct GameSounds {
 
 ---
 
-## 8. 动手实践：试试修改游戏
+## 10. 动手实践：试试修改游戏
 
 学习编程最好的方式就是动手改代码。下面是一些难度递进的练习，试试看！
 
@@ -1037,7 +1140,7 @@ pub struct HighScore(pub u32);
 
 ---
 
-## 9. 常见问题排查
+## 11. 常见问题排查
 
 ### Q: 编译时提示 "link.exe not found"？
 
@@ -1071,16 +1174,38 @@ dynamic_linking = ["bevy/dynamic_linking"]
 - 检查 `assets/` 目录是否存在且文件完整
 - 确认项目运行的当前目录是 `jump-jump-bevy/`
 
+### Q: 我改了代码，但运行后没有变化？
+
+1. 确保你保存了文件
+2. 重新运行 `cargo run`（Bevy 没有热重载）
+3. 如果编译报错，仔细看错误信息——Rust 的编译器错误信息非常详细
+
+### Q: 为什么 Rust 编译这么慢？
+
+Rust 的编译速度确实比 Python/JS 慢，因为它是编译型语言。但 Bevy 尤其慢，因为它依赖很多。解决方案：
+
+- 使用 `cargo check` 代替 `cargo build`（只检查语法，不生成可执行文件，快 5-10 倍）
+- 启用动态链接（见上面的配置）
+- 升级电脑或耐心等待 😄
+
+### Q: 我想在 Mac/Linux 上运行这个项目？
+
+完全没问题！Rust 和 Bevy 都是跨平台的。只要安装了 Rust，直接 `cargo run` 即可。
+
+### Q: 粒子特效不显示？
+
+检查是否启用了 `bevy_hanabi` 插件（`main.rs` 中 `app.add_plugins(HanabiPlugin)`）。另外确保你的显卡驱动是最新的。
+
 ---
 
-## 10. 进阶学习资源
+## 12. 进阶学习资源
 
-### 官方文档
+### 12.1 官方文档
 - [Bevy 官方教程](https://bevyengine.org/learn/book/) — 最好的 Bevy 入门资料
 - [Bevy API 文档](https://docs.rs/bevy/latest/bevy/) — 查阅每个类型的详细说明
 - [bevy_hanabi 文档](https://docs.rs/bevy_hanabi/latest/bevy_hanabi/) — 粒子特效库
 
-### 关键概念速查
+### 12.2 关键概念速查
 
 | 概念 | 一句话解释 | 本项目中的例子 |
 |------|-----------|---------------|
@@ -1095,7 +1220,149 @@ dynamic_linking = ["bevy/dynamic_linking"]
 | `Component` | 附加到实体上的数据 | `Player`, `CurrentPlatform` |
 | `Resource` | 全局唯一的数据 | `Score`, `JumpState` |
 
-### 项目中的 3 个改进
+### 12.3 项目中的 3 个改进
+
+本项目相比原始实现做了 3 个改进，体现了良好的工程实践：
+
+| # | 改进 | 效果 |
+|---|------|------|
+| 1 | **阴影** `shadows_enabled: true` | 方向光投射阴影，画面更真实 |
+| 2 | **平台回弹** 使用 `lerp` | 蓄力结束后平台平滑恢复，不再是瞬间弹回 |
+| 3 | **蓄力脚底贴合** Y 轴补偿 | 角色压缩时同步下调位置，脚底始终不悬空 |
+
+### 12.4 深入理解 ECS：数据与逻辑的分离
+
+如果你从其他编程范式（如面向对象）转过来，ECS 可能需要一点时间适应。这里用一个对比帮助你理解：
+
+#### 面向对象（OOP）的做法
+
+```rust
+// ❌ 传统 OOP：数据和方法绑在一起
+class Player {
+    Vector3 position;
+    float health;
+    Mesh model;
+
+    void jump() { /* 跳跃逻辑 */ }
+    void take_damage() { /* 受伤逻辑 */ }
+    void render() { /* 渲染逻辑 */ }
+}
+```
+
+**问题**：当游戏变复杂，"玩家"类会越来越臃肿。而且"跳跃"和"受伤"和"渲染"这些完全不相关的逻辑都塞在一个类里。
+
+#### ECS 的做法
+
+```rust
+// ✅ ECS：数据是数据，逻辑是逻辑，完全分开
+
+// 组件（纯数据）
+struct Position(Vec3);
+struct Health(f32);
+struct Player;         // 空标记组件
+struct Enemy;          // 空标记组件
+
+// 系统（纯逻辑）
+fn jump_system(q: Query<&mut Position, With<Player>>) {
+    // 只处理"有 Position 且是 Player"的实体
+}
+
+fn damage_system(q: Query<&mut Health>) {
+    // 处理所有"有 Health"的实体（玩家和敌人都能受伤）
+}
+
+fn render_system(q: Query<(&Position, &Mesh)>) {
+    // 渲染所有"有 Position 和 Mesh"的实体
+}
+```
+
+**优势**：
+- 🔄 灵活组合：想给"敌人"加上"跳跃"能力？给它加个 `Jump` 组件就行，不需要改其他代码
+- ⚡ 性能好：系统同时处理所有符合条件的实体（缓存友好）
+- 🧩 易维护：新增功能 = 新增组件 + 新增系统，不影响已有代码
+
+### 12.5 3D 坐标系统快速入门
+
+在 3D 游戏里，每个物体的位置用 `(X, Y, Z)` 表示：
+
+```
+              Y (上)
+              │
+              │
+              │
+              │
+             / \ 
+            /   \ 
+           /     \ 
+          ───────────── X (右)
+         / 原点(0,0,0)
+        /
+       /
+      Z (前)
+     (朝屏幕里面)
+```
+
+在 Bevy 中使用 `Vec3`：
+
+```rust
+Vec3::new(x, y, z)  // 创建三维坐标
+Vec3::ZERO           // (0, 0, 0) — 原点
+Vec3::X              // (1, 0, 0) — X 轴方向
+Vec3::Y              // (0, 1, 0) — Y 轴方向（上）
+Vec3::Z              // (0, 0, 1) — Z 轴方向
+Vec3::NEG_X          // (-1, 0, 0) — X 轴反方向
+```
+
+本项目中的坐标系：
+- **玩家初始位置**: `(0.0, 1.5, 0.0)` — 原点上方 1.5 单位
+- **平台位置**: `(x, 0.5, z)` — Y=0.5（平台高度）
+- **相机位置**: `(-5.0, 8.0, 5.0) + 玩家位置` — 玩家右后方、高处
+- **灯光位置**: `(2.0, 10.0, 8.0)` — 固定的斜上方
+
+### 12.6 Cargo.toml 配置详解
+
+```toml
+[package]
+name = "jump-jump"        # 项目名称
+version = "0.1.0"          # 版本号（语义化版本）
+edition = "2024"           # Rust 语言版本（2024 是最新的）
+
+[dependencies]
+bevy = { version = "0.18.1", features = ["mp3"] }
+# ↑ Bevy 游戏引擎 0.18.1 版本
+# features = ["mp3"]：启用 MP3 音频支持（默认只支持 WAV/OGG）
+
+bevy_hanabi = "0.18.0"
+# ↑ Hanabi 粒子特效库
+
+rand = "0.10.1"
+# ↑ 随机数库（生成随机平台颜色、形状、位置）
+```
+
+> **💡 `features` 是什么？** Cargo 的 feature 机制让库可以选择性地包含功能。Bevy 默认不带 MP3 解码器（减小体积），需要显式开启。就像买手机时选择要不要无线充电——不是所有人都需要。
+
+### 12.7 推荐学习路径
+
+学完本项目后，如果你还想继续深入游戏开发：
+
+```
+本指南 (Jump-Jump Bevy)
+    │
+    ├─ 想深入 Bevy →
+    │   1. Bevy 官方教程的"贪吃蛇"示例
+    │   2. Bevy 官方示例库 (bevy/examples)
+    │   3. Unofficial Bevy Cheat Book (bevy-cheatbook.github.io)
+    │
+    ├─ 想学 Rust →
+    │   1. 《The Rust Programming Language》(the book, 免费在线阅读)
+    │   2. Rustlings (交互式练习)
+    │   3. Rust by Example (实例学习)
+    │
+    └─ 想做更大的项目 →
+        1. 给 Jump-Jump 添加新功能（参考第 10 节的练习）
+        2. 用 Bevy 做一个自己的小游戏（俄罗斯方块、打砖块等）
+        3. 参与 Bevy 社区的开源项目
+```
 
 本项目相比原始实现做了 3 个改进，体现了良好的工程实践：
 
@@ -1121,4 +1388,7 @@ dynamic_linking = ["bevy/dynamic_linking"]
 
 ---
 
-> 📝 **文档版本**: 1.0 | **最后更新**: 2026-05-30 | **适用项目版本**: jump-jump v0.1.0
+> 📝 **文档版本**: 2.0 | **最后更新**: 2026-05-31 | **适用项目版本**: jump-jump v0.1.0
+>
+> 本文档覆盖：Rust 基础语法 | Bevy ECS 核心概念 | 项目逐模块详解 | 代码阅读路线图 | 动手练习 | 常见问题
+> 总字数约 12,000 字，预计阅读时间 45-60 分钟。
